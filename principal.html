@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrimeMail Security</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #050505 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-top: 40px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .header-title img {
+            width: 80px;
+            height: auto;
+        }
+
+        .header-title h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #8c52ff 0%, #00bf63 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #009e52;
+            font-size: 1rem;
+        }
+
+        .card {
+            background: rgb(10, 10, 10);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #f7f3f3;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 20px 20px 20px 50px;
+            border: 2px solid #8c52ff;
+            border-radius: 15px;
+            font-size: 1rem;
+            resize: none;
+            height: 200px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #1bca75;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .mail-icon {
+            position: absolute;
+            left: 18px;
+            top: 18px;
+            color: #00bf63;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-analyze {
+            flex: 1;
+            background: linear-gradient(135deg, #8c52ff 0%, #00bf63 100%);
+            color: white;
+        }
+
+        .btn-analyze:hover:not(:disabled) {
+            background: linear-gradient(135deg, #8c52ff  0%, #3d4441 100%);
+        }
+
+        .btn-analyze:disabled {
+            background: #e4e7eb;
+            cursor: not-allowed;
+        }
+
+        .btn-clear {
+          background: linear-gradient(135deg, #8c52ff 0%, #00bf63 100%);
+            color:  #fdf8f8 ;
+        }
+
+        .btn-clear:hover {
+            background: #2c518a;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgb(226, 211, 211);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .result-card {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .result-header h2 {
+            font-size: 1.8rem;
+            color: #1f2937;
+        }
+
+        .badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .badge.safe {
+            background: #f0f8f4;
+            color: #8c52ff;
+        }
+
+        .badge.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge.danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .progress-section {
+            margin-bottom: 30px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .progress-label {
+            font-weight: 500;
+            color: #0f0f0f;
+        }
+
+        .progress-value {
+            font-weight: 700;
+            color: #060607;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease-out;
+        }
+
+        .progress-fill.safe { background: #10b981; }
+        .progress-fill.warning { background: #f59e0b; }
+        .progress-fill.danger { background: #ef4444; }
+
+        .patterns-section h3 {
+            font-size: 1.2rem;
+            color: #1f2937;
+            margin-bottom: 20px;
+        }
+
+        .pattern-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .pattern-item.detected {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+
+        .pattern-item.not-detected {
+            background: #f9fafb;
+        }
+
+        .pattern-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .pattern-dot.detected {
+            background: #ef4444;
+        }
+
+        .pattern-dot.not-detected {
+            background: #d1d5db;
+        }
+
+        .pattern-text {
+            font-size: 0.9rem;
+        }
+
+        .pattern-text.detected {
+            color: #991b1b;
+            font-weight: 500;
+        }
+
+        .pattern-text.not-detected {
+            color: #030303;
+        }
+
+        .recommendations {
+            margin-top: 30px;
+            padding: 20px;
+            background: #050505;
+            border: 1px solid #00bf63;
+            border-radius: 10px;
+        }
+
+        .recommendations h4 {
+            background: linear-gradient(135deg, #8c52ff 0%, #00bf63 100%);
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .recommendations ul {
+            list-style: none;
+            color: #cac8c8;
+            font-size: 0.9rem;
+        }
+
+        .recommendations li {
+            margin-bottom: 8px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-title">
+                <img src="log.jpg" alt="PrimeMail Security Logo">
+                <h1>PrimeMail Security</h1>
+            </div>
+            <p>Pega el contenido del correo sospechoso para analizarlo</p>
+        </div>
+
+        <div class="card">
+            <label>Contenido del correo electrónico</label>
+            <div class="input-wrapper">
+                <svg class="mail-icon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+                <textarea id="emailInput" placeholder="Pega aquí el contenido completo del email: remitente, asunto, cuerpo del mensaje..."></textarea>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-analyze" id="analyzeBtn">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <span>Analizar Email</span>
+                </button>
+                <button class="btn-clear hidden" id="clearBtn">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                    <span>Limpiar</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="card result-card" id="resultCard">
+            <div class="result-header">
+                <h2>Resultado del Análisis</h2>
+                <div class="badge" id="riskBadge">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                    <span id="riskText">Seguro</span>
+                </div>
+            </div>
+
+            <div class="progress-section">
+                <div class="progress-header">
+                    <span class="progress-label">Nivel de Riesgo</span>
+                    <span class="progress-value" id="confidenceValue">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="patterns-section">
+                <h3>Patrones Detectados</h3>
+                <div class="pattern-item" id="pattern1">
+                    <div class="pattern-dot"></div>
+                    <span class="pattern-text">Lenguaje urgente o presionante</span>
+                </div>
+                <div class="pattern-item" id="pattern2">
+                    <div class="pattern-dot"></div>
+                    <span class="pattern-text">Referencias a dinero o finanzas</span>
+                </div>
+                <div class="pattern-item" id="pattern3">
+                    <div class="pattern-dot"></div>
+                    <span class="pattern-text">Contiene enlaces URL</span>
+                </div>
+                <div class="pattern-item" id="pattern4">
+                    <div class="pattern-dot"></div>
+                    <span class="pattern-text">Dominio de correo sospechoso</span>
+                </div>
+                <div class="pattern-item" id="pattern5">
+                    <div class="pattern-dot"></div>
+                    <span class="pattern-text">Posible intento de phishing</span>
+                </div>
+            </div>
+
+            <div class="recommendations" id="recommendations">
+                <h4>Recomendaciones:</h4>
+                <ul id="recommendationsList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var emailInput = document.getElementById('emailInput');
+        var analyzeBtn = document.getElementById('analyzeBtn');
+        var clearBtn = document.getElementById('clearBtn');
+        var resultCard = document.getElementById('resultCard');
+
+        emailInput.addEventListener('input', function() {
+            if (emailInput.value.trim()) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+        });
+
+        analyzeBtn.addEventListener('click', analyzeEmail);
+        clearBtn.addEventListener('click', clearAll);
+
+        function analyzeEmail() {
+            var email = emailInput.value.trim();
+            if (!email) return;
+
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '<div class="spinner"></div><span>Analizando...</span>';
+
+            setTimeout(function() {
+                var patterns = {
+                    hasUrgentWords: /urgent|urgente|inmediato|ahora|rápido|premio|ganador|felicidades|último día|expira|última oportunidad/i.test(email),
+                    hasMoneyWords: /dinero|€|$|transferencia|cuenta|banco|tarjeta|verificar|paypal|bitcoin|pago|gratis|descuento/i.test(email),
+                    hasLinks: /(https?:\/\/|www\.)/i.test(email),
+                    hasSuspiciousEmail: /@.*\.(xyz|top|click|loan|gq|ml|tk)/i.test(email),
+                    hasPhishingWords: /contraseña|password|verificar cuenta|suspendido|bloqueado|confirmar identidad|actualizar datos/i.test(email)
+                };
+
+                var suspiciousCount = Object.values(patterns).filter(Boolean).length;
+                var riskLevel = suspiciousCount === 0 ? 'safe' : 
+                                  suspiciousCount <= 2 ? 'warning' : 'danger';
+                var confidence = Math.round((suspiciousCount / 5) * 100);
+
+                displayResults(riskLevel, confidence, patterns);
+
+                analyzeBtn.disabled = false;
+                analyzeBtn.innerHTML = '<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg><span>Analizar Email</span>';
+            }, 1500);
+        }
+
+        function displayResults(riskLevel, confidence, patterns) {
+            resultCard.classList.add('show');
+
+            var riskBadge = document.getElementById('riskBadge');
+            var riskText = document.getElementById('riskText');
+            var confidenceValue = document.getElementById('confidenceValue');
+            var progressFill = document.getElementById('progressFill');
+
+            riskBadge.className = 'badge ' + riskLevel;
+            riskText.textContent = riskLevel === 'safe' ? 'Seguro' : 
+                                   riskLevel === 'warning' ? 'Sospechoso' : 'Peligroso';
+            confidenceValue.textContent = confidence + '%';
+            progressFill.className = 'progress-fill ' + riskLevel;
+            progressFill.style.width = confidence + '%';
+
+            updatePattern('pattern1', patterns.hasUrgentWords);
+            updatePattern('pattern2', patterns.hasMoneyWords);
+            updatePattern('pattern3', patterns.hasLinks);
+            updatePattern('pattern4', patterns.hasSuspiciousEmail);
+            updatePattern('pattern5', patterns.hasPhishingWords);
+
+            updateRecommendations(riskLevel);
+        }
+
+        function updatePattern(id, detected) {
+            var pattern = document.getElementById(id);
+            var dot = pattern.querySelector('.pattern-dot');
+            var text = pattern.querySelector('.pattern-text');
+
+            if (detected) {
+                pattern.classList.add('detected');
+                pattern.classList.remove('not-detected');
+                dot.classList.add('detected');
+                dot.classList.remove('not-detected');
+                text.classList.add('detected');
+                text.classList.remove('not-detected');
+            } else {
+                pattern.classList.add('not-detected');
+                pattern.classList.remove('detected');
+                dot.classList.add('not-detected');
+                dot.classList.remove('detected');
+                text.classList.add('not-detected');
+                text.classList.remove('detected');
+            }
+        }
+
+        function updateRecommendations(riskLevel) {
+            var list = document.getElementById('recommendationsList');
+            var recommendations = [];
+
+            if (riskLevel === 'danger') {
+                recommendations = [
+                    '• No hagas clic en ningún enlace del correo',
+                    '• No proporciones información personal o financiera',
+                    '• Marca el correo como spam y elimínalo',
+                    '• Reporta el correo a tu proveedor de email'
+                ];
+            } else if (riskLevel === 'warning') {
+                recommendations = [
+                    '• Verifica la identidad del remitente',
+                    '• Ten cuidado con los enlaces antes de hacer clic',
+                    '• Contacta directamente a la empresa si es necesario'
+                ];
+            } else {
+                recommendations = [
+                    '• El correo parece legítimo',
+                    '• Aún así, verifica los enlaces antes de hacer clic',
+                    '• Mantén precaución con información sensible'
+                ];
+            }
+
+            list.innerHTML = recommendations.map(function(r) { return '<li>' + r + '</li>'; }).join('');
+        }
+
+        function clearAll() {
+            emailInput.value = '';
+            resultCard.classList.remove('show');
+            clearBtn.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
